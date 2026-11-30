@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "release_id": "kernel-linux-7.3.6-yeet-v1",
-  "manifest_sha256": "6c901e38de6e6664991cef2ffdb21de71882812e318ff4b2aa1e955234d0d6a9",
+  "release_id": "kernel-linux-7.3.7-yeet-v1",
+  "manifest_sha256": "e28cd6470ae842f0cfcbda5b032f27c2de793483a68f591f1fa9528bcc208fbe",
   "selector_schema_version": 2,
   "debian": {
     "repository_url": "https://yeetrun.github.io/yeet-vm-images/apt",
     "package": "yeet-vm-kernel",
-    "version": "7.3.6-1"
+    "version": "7.3.7-1"
   },
   "nix": {
     "metadata_url": "https://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/kernel-packages/metadata.nix"
