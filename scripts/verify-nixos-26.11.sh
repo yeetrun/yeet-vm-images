@@ -46,6 +46,7 @@ let
     "systemd-networkd"
     "systemd-resolved"
     "yeet-agent"
+    "register-nix-paths"
     "yeet-metadata-hostname"
     "yeet-networkd-metadata"
     "yeet-grow-root"

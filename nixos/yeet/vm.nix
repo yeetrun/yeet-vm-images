@@ -1,4 +1,5 @@
-{ lib
+{ config
+, lib
 , pkgs
 , ...
 }:
@@ -183,6 +184,30 @@ in
     ];
 
     services = disabledModprobeServices // {
+      register-nix-paths = {
+        description = "Register the shipped Nix store closure";
+        wantedBy = [ "sysinit.target" ];
+        requiredBy = [ "nix-daemon.service" "sshd.service" ];
+        before = [ "sysinit.target" "shutdown.target" "nix-daemon.socket" "nix-daemon.service" "sshd.service" ];
+        after = [ "local-fs.target" ];
+        conflicts = [ "shutdown.target" ];
+        restartIfChanged = false;
+        unitConfig = {
+          DefaultDependencies = false;
+          ConditionPathExists = "/nix-path-registration";
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          nixStore=${lib.getExe' config.nix.package.out "nix-store"}
+          "$nixStore" --load-db < /nix-path-registration
+          "$nixStore" --check-validity /run/current-system /usr/local/lib/yeet-vm/yeet-init /usr/local/lib/yeet-vm/yeet-agent
+          rm /nix-path-registration
+        '';
+      };
+
       yeet-metadata-hostname = {
         description = "Apply yeet VM metadata hostname";
         wantedBy = [ "sysinit.target" ];
