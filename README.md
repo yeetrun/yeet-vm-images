@@ -26,15 +26,12 @@ Existing immutable monolithic bundles include:
 - `checksums.txt`
 
 [The current image catalog](v2/catalog.json) lists the supported families.
-NixOS 26.11 ships as a component guest base. Its first release becomes
-available for provisioning when the stable pointer in
-[`v2/guest-catalog.json`](v2/guest-catalog.json) identifies a verified
-guest manifest. The candidate and stable pointers start empty.
+Catch in Yeet OS v0.12.15 and later provisions `vm://nixos/26.11` from the
+stable guest base in [the guest catalog](v2/guest-catalog.json).
 
-The original `catalog.json` and `guest-catalog.json` serve older Catch
-releases. Ubuntu retains its existing bundle alias and component channel.
-NixOS 26.05 builds are retired. Its listing stays available through the 26.11 canary. Its immutable assets
-and catalog records remain available by release ID for existing VMs.
+NixOS 26.05 is retired from new provisioning. Its immutable releases and
+historical guest records remain available for existing VMs. The unversioned
+catalogs continue to serve Ubuntu 26.04 to older Catch releases.
 
 ## How Yeet Uses These Images
 

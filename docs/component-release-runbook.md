@@ -21,19 +21,18 @@ host Firecracker runtime.
 
 ## NixOS 26.11 transition
 
-Publish the first candidate with `build-nixos-26.11.yml` and the first
-unused `guest-nixos-26.11-amd64-v<N>` ID. The workflow records the verified
-manifest digest in `v2/guest-catalog.json`. For provisioning and stable
-promotion, use a Catch release that reads `v2/catalog.json`, accepts its
-versioned guest-catalog URL, and resolves a component-only image with no
-legacy manifest URL. Follow the promotion checks below before setting stable.
+Publish candidates with `build-nixos-26.11.yml` and an unused
+`guest-nixos-26.11-amd64-v<N>` ID. The workflow records the verified manifest
+digest in `v2/guest-catalog.json`. Use Catch from Yeet OS v0.12.15 or later
+for component-only NixOS provisioning. Verify the exact candidate before
+moving the stable pointer.
 
-The unversioned catalogs serve existing Catch releases that require the
-original two guest channel keys. Keep the 26.05 listing and pointers until 26.11 passes live validation. In the
-stable promotion change, remove the 26.05 listing from `catalog.json` and
-regenerate `guest-catalog.json` to clear its pointers. When changing Ubuntu candidate or stable, regenerate its compatibility
-catalog with `scripts/render-legacy-guest-catalog.sh >guest-catalog.json`
-and include both guest catalogs in the same change.
+The unversioned catalogs serve older Catch releases that require the original
+two guest channel keys. Leave both 26.05 pointers empty. Keep immutable guest
+records for existing VMs. When changing the Ubuntu candidate or stable
+pointer, regenerate the compatibility catalog with
+`scripts/render-legacy-guest-catalog.sh >guest-catalog.json` and include
+both guest catalogs in the same change.
 
 ## Stable kernel package automation
 

@@ -45,7 +45,7 @@ done
 diff -u "$repo_root/guest-catalog.json" "$tmp_dir/legacy.json"
 jq -e --slurpfile current "$repo_root/v2/catalog.json" '
   .schema_version == 1 and
-  ([.images[] | select(.payload != "vm://nixos/26.05")] == [$current[0].images[] | select(has("manifest_url"))]) and
+  (.images == [$current[0].images[] | select(has("manifest_url"))]) and
   .component_catalogs == ($current[0].component_catalogs | .guest_bases |= sub("/v2/"; "/"))
 ' "$repo_root/catalog.json" >/dev/null
 
