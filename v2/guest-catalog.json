@@ -18,6 +18,14 @@
       "manifest_sha256": "49e34cf8ce6248cd1e3a1f924246432ab88a47dd336da85c6d56a3daa466a69b"
     },
     {
+      "guest_base_id": "guest-nixos-26.11-amd64-v1",
+      "os": "nixos",
+      "os_version": "26.11",
+      "architecture": "amd64",
+      "manifest_url": "https://github.com/yeetrun/yeet-vm-images/releases/download/guest-nixos-26.11-amd64-v1/guest-manifest.json",
+      "manifest_sha256": "c29a4217d1705a7c7232e32e46e875b47addfec012118923023a482fb3b4102c"
+    },
+    {
       "guest_base_id": "guest-ubuntu-26.04-amd64-v2",
       "os": "ubuntu",
       "os_version": "26.04",
@@ -45,7 +53,10 @@
   "channels": {
     "nixos-26.11-amd64": {
       "stable": null,
-      "candidate": null
+      "candidate": {
+        "guest_base_id": "guest-nixos-26.11-amd64-v1",
+        "manifest_sha256": "c29a4217d1705a7c7232e32e46e875b47addfec012118923023a482fb3b4102c"
+      }
     },
     "ubuntu-26.04-amd64": {
       "stable": {
