@@ -25,7 +25,6 @@ pkgs.stdenv.mkDerivation {
     e2fsprogs.bin
     libfaketime
     perl
-    pkgs.buildPackages.nix
     fakeroot
   ]
   ++ lib.optional compressImage zstd;
@@ -51,14 +50,7 @@ pkgs.stdenv.mkDerivation {
       done
     )
 
-    # Register the shipped closure before the first guest rebuild or GC.
-    (
-      export NIX_REMOTE=local NIX_STATE_DIR="$PWD/image-nix-state"
-      faketime -f "1970-01-01 00:00:01" nix-store --load-db < ${sdClosureInfo}/registration
-      xargs nix-store --check-validity < ${sdClosureInfo}/store-paths
-      install -d ./rootImage/nix/var/nix/db
-      cp "$NIX_STATE_DIR/db/db.sqlite" "$NIX_STATE_DIR/db/schema" ./rootImage/nix/var/nix/db/
-    )
+    cp ${sdClosureInfo}/registration ./rootImage/nix-path-registration
 
     numInodes=$(find ./rootImage | wc -l)
     mkfsInodes=$(( (numInodes * (100 + ${toString inodeHeadroomPercent}) + 99) / 100 ))
