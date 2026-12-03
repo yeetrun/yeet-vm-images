@@ -11,10 +11,14 @@ workflow="$repo_root/.github/workflows/build-nixos-26.11.yml"
 system_config="$repo_root/nixos/system.nix"
 vm_module="$repo_root/nixos/yeet/vm.nix"
 
+next_revision=$(jq '[.guest_bases[] | select(.os == "nixos" and .os_version == "26.11") |
+  .guest_base_id | split("-v") | last | tonumber] | (max // 0) + 1' "$repo_root/v2/guest-catalog.json")
+test_id="guest-nixos-26.11-amd64-v$next_revision"
+
 printf 'compressed NixOS rootfs\n' >"$tmp_dir/rootfs.ext4.zst"
 rootfs_sha="$(sha256sum "$tmp_dir/rootfs.ext4.zst" | awk '{ print $1 }')"
 "$renderer" \
-	--guest-base-id guest-nixos-26.11-amd64-v1 \
+	--guest-base-id "$test_id" \
 	--os nixos \
 	--os-version 26.11 \
 	--architecture amd64 \
@@ -25,13 +29,13 @@ rootfs_sha="$(sha256sum "$tmp_dir/rootfs.ext4.zst" | awk '{ print $1 }')"
 	--workflow-run-url https://github.com/yeetrun/yeet-vm-images/actions/runs/123456792 \
 	--out "$tmp_dir/guest-manifest.json"
 
-jq -e --arg rootfs_sha "$rootfs_sha" '
+jq -e --arg id "$test_id" --arg rootfs_sha "$rootfs_sha" '
 	.schema_version == 1 and
-	.guest_base_id == "guest-nixos-26.11-amd64-v1" and
+	.guest_base_id == $id and
 	.os == "nixos" and
 	.os_version == "26.11" and
 	.architecture == "amd64" and
-	.rootfs.url == "https://github.com/yeetrun/yeet-vm-images/releases/download/guest-nixos-26.11-amd64-v1/rootfs.ext4.zst" and
+	.rootfs.url == "https://github.com/yeetrun/yeet-vm-images/releases/download/\($id)/rootfs.ext4.zst" and
 	.rootfs.sha256 == $rootfs_sha and
 	.default_kernel_channel == "stable" and
 	([.. | objects | keys[]] | all(. != "firecracker" and . != "jailer" and . != "vmlinux"))
@@ -43,8 +47,8 @@ manifest_sha="$(sha256sum "$tmp_dir/guest-manifest.json" | awk '{ print $1 }')"
 	--channel candidate --catalog-in "$repo_root/v2/guest-catalog.json" \
 	--catalog-out "$tmp_dir/guest-catalog.json"
 "$repo_root/scripts/verify-component-catalogs.sh" "$repo_root/v2/catalog.json" "$tmp_dir/guest-catalog.json"
-jq -e --arg sha "$manifest_sha" --slurpfile original "$repo_root/v2/guest-catalog.json" '
-	.channels["nixos-26.11-amd64"].candidate == {guest_base_id:"guest-nixos-26.11-amd64-v1", manifest_sha256:$sha} and
+jq -e --arg id "$test_id" --arg sha "$manifest_sha" --slurpfile original "$repo_root/v2/guest-catalog.json" '
+	.channels["nixos-26.11-amd64"].candidate == {guest_base_id:$id, manifest_sha256:$sha} and
 	.channels["nixos-26.11-amd64"].stable == $original[0].channels["nixos-26.11-amd64"].stable
 ' "$tmp_dir/guest-catalog.json" >/dev/null
 "$repo_root/scripts/render-legacy-guest-catalog.sh" "$tmp_dir/guest-catalog.json" | cmp - "$repo_root/guest-catalog.json"

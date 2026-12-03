@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "component": {
+    "kind": "guest-base",
+    "id": "guest-nixos-26.11-amd64-v2",
+    "manifest_sha256": "edf5a8407a835219f0abf58549e58db342ea42fe86d1a215af675bfa316cf971",
+    "rootfs_sha256": "f3303f2f155d687c76014eee93bce83889c8f81ab50730b1d352e527cfdbbe0e"
+  },
+  "release": {
+    "source_commit": "7e5b8d980dfb021d764f36c3cbc72efb4d16a835",
+    "workflow_run": "47218327074",
+    "url": "https://github.com/yeetrun/yeet-vm-images/releases/tag/guest-nixos-26.11-amd64-v2"
+  },
+  "validation": {
+    "catch_repository": "yeetrun/yeet-os",
+    "yeet_commit": "40734a26653b5e9641bcbf9ae86dcd8b163e47f0",
+    "catalog_commit": "7a6195e2068e6fbe9ae6884c2e6d7fdbbe7b4a95",
+    "host_class": "yeet-os-linux-amd64-kvm-zfs",
+    "runtime_id": "firecracker-v1.16.1-yeet-v1",
+    "runtime_manifest_sha256": "29d83ce729b5b047bb68e56f087a934693e9d945965310ab0ef3948330650457",
+    "firecracker_sha256": "2fd0171309af7e24cf8dafc8a6f921c1434c49b5f9349bb996b7ed0a4deb8aa7",
+    "jailer_sha256": "1f3a0c1fe86212d0001819bfe0819071c01208b3ccc9398c3b3bc1b84cf21edd",
+    "kernel_id": "kernel-linux-7.3.7-yeet-v1",
+    "kernel_manifest_sha256": "e28cd6470ae842f0cfcbda5b032f27c2de793483a68f591f1fa9528bcc208fbe",
+    "booted_kernel": "7.3.7-yeet",
+    "child_uid": 994,
+    "child_identity": "Verified real, effective, saved and filesystem UID/GID against the dedicated jailer account.",
+    "checks": {
+      "candidate_provisioning": "Matched the immutable candidate in the public catalog and selected it as stable inside the canary process.",
+      "guest_readiness": "Authenticated SSH after the guest agent reported ready.",
+      "store_registration": "nix-store --check-validity succeeded for the running system, yeet-init and yeet-agent before the first rebuild. Both guest tools had GC roots.",
+      "nixos_rebuild_switch": "sudo nixos-rebuild switch --flake /etc/nixos#yeet-vm passed over SSH. Guest agent and SSH were active after activation.",
+      "natural_reboot": "Verified a new guest boot ID, a new supervisor PID and authenticated SSH.",
+      "image_update": "Refreshed the NixOS image cache while running and compared supervisor PID and component configuration.",
+      "image_prune": "Completed dry-run.",
+      "zfs_restore": "Verified the restored file contained its pre-snapshot value and the restored guest had a new supervisor PID."
+    }
+  },
+  "integration": {
+    "driver": "TestFirecrackerRuntimeIntegration",
+    "repository": "yeetrun/yeet-os",
+    "commit": "40734a26653b5e9641bcbf9ae86dcd8b163e47f0",
+    "assertions": [
+      "api-ready",
+      "boot",
+      "natural-reboot",
+      "network-ready",
+      "disk-snapshot-restore",
+      "cleanup",
+      "jailer-uid-gid-drop",
+      "no-memory-snapshot"
+    ],
+    "ubuntu_guest": {
+      "guest_base_id": "guest-ubuntu-26.04-amd64-v4",
+      "manifest_sha256": "0dc138c40b89d89b7f3403c105e6c8f8a542d3bbdaac556b40681ee65a329fe4"
+    },
+    "previous_kernel": {
+      "kernel_id": "kernel-linux-7.3.6-yeet-v1",
+      "manifest_sha256": "6c901e38de6e6664991cef2ffdb21de71882812e318ff4b2aa1e955234d0d6a9"
+    },
+    "cases_completed_at": {
+      "zfs-storage": "2026-12-03T22:35:48Z",
+      "ubuntu-current": "2026-12-03T22:36:39Z",
+      "previous-kernel": "2026-12-03T22:37:33Z",
+      "raw-storage": "2026-12-03T22:38:27Z",
+      "jailer-drop": "2026-12-03T22:39:19Z",
+      "nixos-current": "2026-12-03T22:43:11Z",
+      "custom-roots": "2026-12-03T22:44:04Z"
+    },
+    "public_control": {
+      "url": "https://github.com/yeetrun/yeet-vm-images/actions/runs/47219188611",
+      "catch_repository": "yeetrun/yeet",
+      "catch_commit": "bd4b921a027225bee9a536883b26fa6dd3519245",
+      "result": "failed",
+      "passed_cases": [
+        "ubuntu-current",
+        "nixos-current",
+        "previous-kernel",
+        "raw-storage"
+      ],
+      "failure": "The standalone Catch stopped the Ubuntu VM during the brief ZFS recovery-point pause. The Yeet OS release fixed startup stabilization and passed the full matrix above, including ZFS restore and failed-runtime rollback."
+    }
+  },
+  "completed_at": "2026-12-03T22:44:44Z",
+  "result": "passed"
+}

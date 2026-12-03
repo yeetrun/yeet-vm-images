@@ -44,14 +44,8 @@
   ],
   "channels": {
     "nixos-26.05-amd64": {
-      "stable": {
-        "guest_base_id": "guest-nixos-26.05-amd64-v3",
-        "manifest_sha256": "49e34cf8ce6248cd1e3a1f924246432ab88a47dd336da85c6d56a3daa466a69b"
-      },
-      "candidate": {
-        "guest_base_id": "guest-nixos-26.05-amd64-v3",
-        "manifest_sha256": "49e34cf8ce6248cd1e3a1f924246432ab88a47dd336da85c6d56a3daa466a69b"
-      }
+      "stable": null,
+      "candidate": null
     },
     "ubuntu-26.04-amd64": {
       "stable": {

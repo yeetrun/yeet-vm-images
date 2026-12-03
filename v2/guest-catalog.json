@@ -60,7 +60,10 @@
   ],
   "channels": {
     "nixos-26.11-amd64": {
-      "stable": null,
+      "stable": {
+        "guest_base_id": "guest-nixos-26.11-amd64-v2",
+        "manifest_sha256": "edf5a8407a835219f0abf58549e58db342ea42fe86d1a215af675bfa316cf971"
+      },
       "candidate": {
         "guest_base_id": "guest-nixos-26.11-amd64-v2",
         "manifest_sha256": "edf5a8407a835219f0abf58549e58db342ea42fe86d1a215af675bfa316cf971"
