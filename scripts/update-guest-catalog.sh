@@ -52,6 +52,10 @@ guest_os="$(jq -r '.os' "$manifest")"
 os_version="$(jq -r '.os_version' "$manifest")"
 architecture="$(jq -r '.architecture' "$manifest")"
 catalog_channel="${guest_os}-${os_version}-${architecture}"
+jq -e --arg family "$catalog_channel" '.channels | has($family)' "$catalog_in" >/dev/null || {
+	echo "unsupported guest family: $catalog_channel" >&2
+	exit 1
+}
 manifest_url="https://github.com/yeetrun/yeet-vm-images/releases/download/${guest_base_id}/guest-manifest.json"
 entry="$(jq -n \
 	--arg guest_base_id "$guest_base_id" \

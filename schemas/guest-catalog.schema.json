@@ -11,9 +11,9 @@
     "channels": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["nixos-26.05-amd64", "ubuntu-26.04-amd64"],
+      "required": ["nixos-26.11-amd64", "ubuntu-26.04-amd64"],
       "properties": {
-        "nixos-26.05-amd64": { "$ref": "#/$defs/channels" },
+        "nixos-26.11-amd64": { "$ref": "#/$defs/channels" },
         "ubuntu-26.04-amd64": { "$ref": "#/$defs/channels" }
       }
     }

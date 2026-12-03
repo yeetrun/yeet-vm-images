@@ -6,17 +6,17 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 renderer="$repo_root/scripts/render-guest-manifest.sh"
-builder="$repo_root/scripts/build-nixos-26.05.sh"
-workflow="$repo_root/.github/workflows/build-nixos-26.05.yml"
+builder="$repo_root/scripts/build-nixos-26.11.sh"
+workflow="$repo_root/.github/workflows/build-nixos-26.11.yml"
 system_config="$repo_root/nixos/system.nix"
 vm_module="$repo_root/nixos/yeet/vm.nix"
 
 printf 'compressed NixOS rootfs\n' >"$tmp_dir/rootfs.ext4.zst"
 rootfs_sha="$(sha256sum "$tmp_dir/rootfs.ext4.zst" | awk '{ print $1 }')"
 "$renderer" \
-	--guest-base-id guest-nixos-26.05-amd64-v1 \
+	--guest-base-id guest-nixos-26.11-amd64-v1 \
 	--os nixos \
-	--os-version 26.05 \
+	--os-version 26.11 \
 	--architecture amd64 \
 	--rootfs "$tmp_dir/rootfs.ext4.zst" \
 	--uncompressed-bytes 4294967296 \
@@ -27,15 +27,36 @@ rootfs_sha="$(sha256sum "$tmp_dir/rootfs.ext4.zst" | awk '{ print $1 }')"
 
 jq -e --arg rootfs_sha "$rootfs_sha" '
 	.schema_version == 1 and
-	.guest_base_id == "guest-nixos-26.05-amd64-v1" and
+	.guest_base_id == "guest-nixos-26.11-amd64-v1" and
 	.os == "nixos" and
-	.os_version == "26.05" and
+	.os_version == "26.11" and
 	.architecture == "amd64" and
-	.rootfs.url == "https://github.com/yeetrun/yeet-vm-images/releases/download/guest-nixos-26.05-amd64-v1/rootfs.ext4.zst" and
+	.rootfs.url == "https://github.com/yeetrun/yeet-vm-images/releases/download/guest-nixos-26.11-amd64-v1/rootfs.ext4.zst" and
 	.rootfs.sha256 == $rootfs_sha and
 	.default_kernel_channel == "stable" and
 	([.. | objects | keys[]] | all(. != "firecracker" and . != "jailer" and . != "vmlinux"))
 ' "$tmp_dir/guest-manifest.json" >/dev/null
+
+manifest_sha="$(sha256sum "$tmp_dir/guest-manifest.json" | awk '{ print $1 }')"
+"$repo_root/scripts/update-guest-catalog.sh" \
+	--manifest "$tmp_dir/guest-manifest.json" --manifest-sha256 "$manifest_sha" \
+	--channel candidate --catalog-in "$repo_root/v2/guest-catalog.json" \
+	--catalog-out "$tmp_dir/guest-catalog.json"
+"$repo_root/scripts/verify-component-catalogs.sh" "$repo_root/v2/catalog.json" "$tmp_dir/guest-catalog.json"
+jq -e --arg sha "$manifest_sha" --slurpfile original "$repo_root/v2/guest-catalog.json" '
+	.channels["nixos-26.11-amd64"].candidate == {guest_base_id:"guest-nixos-26.11-amd64-v1", manifest_sha256:$sha} and
+	.channels["nixos-26.11-amd64"].stable == $original[0].channels["nixos-26.11-amd64"].stable
+' "$tmp_dir/guest-catalog.json" >/dev/null
+"$repo_root/scripts/render-legacy-guest-catalog.sh" "$tmp_dir/guest-catalog.json" | cmp - "$repo_root/guest-catalog.json"
+
+sed 's/26[.]11/26.05/g' "$tmp_dir/guest-manifest.json" >"$tmp_dir/retired.json"
+if "$repo_root/scripts/update-guest-catalog.sh" --manifest "$tmp_dir/retired.json" \
+	--manifest-sha256 "$(sha256sum "$tmp_dir/retired.json" | awk '{ print $1 }')" \
+	--channel candidate --catalog-in "$repo_root/v2/guest-catalog.json" \
+	--catalog-out "$tmp_dir/retired-catalog.json" >/dev/null 2>&1; then
+	echo "catalog updater accepted a retired NixOS family" >&2
+	exit 1
+fi
 
 for forbidden in \
 	'firecracker_version:' \

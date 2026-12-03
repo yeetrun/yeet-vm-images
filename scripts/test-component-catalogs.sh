@@ -38,9 +38,16 @@ done
 "$schema_validator" --check-metaschema "$guest_schema" "$guest_catalog_schema" "$kernel_schema" "$kernel_catalog_schema" >/dev/null
 "$schema_validator" --schemafile "$guest_schema" "$guest_manifest" >/dev/null
 "$schema_validator" --schemafile "$kernel_schema" "$kernel_manifest" >/dev/null
-"$schema_validator" --schemafile "$guest_catalog_schema" "$repo_root/guest-catalog.json" >/dev/null
+"$schema_validator" --schemafile "$guest_catalog_schema" "$repo_root/v2/guest-catalog.json" >/dev/null
 "$schema_validator" --schemafile "$kernel_catalog_schema" "$repo_root/kernel-catalog.json" >/dev/null
 "$verifier"
+"$repo_root/scripts/render-legacy-guest-catalog.sh" >"$tmp_dir/legacy.json"
+diff -u "$repo_root/guest-catalog.json" "$tmp_dir/legacy.json"
+jq -e --slurpfile current "$repo_root/v2/catalog.json" '
+  .schema_version == 1 and
+  ([.images[] | select(.payload != "vm://nixos/26.05")] == [$current[0].images[] | select(has("manifest_url"))]) and
+  .component_catalogs == ($current[0].component_catalogs | .guest_bases |= sub("/v2/"; "/"))
+' "$repo_root/catalog.json" >/dev/null
 
 guest_filter='
   . as $manifest |
@@ -80,26 +87,26 @@ guest_entry='{"guest_base_id":"guest-ubuntu-26.04-amd64-v1","os":"ubuntu","os_ve
 jq --argjson entry "$guest_entry" '
   .guest_bases = [$entry] |
   .channels["ubuntu-26.04-amd64"] = {stable:null,candidate:{guest_base_id:$entry.guest_base_id,manifest_sha256:$entry.manifest_sha256}} |
-  .channels["nixos-26.05-amd64"] = {stable:null,candidate:null}
-' "$repo_root/guest-catalog.json" >"$tmp_dir/guest-valid.json"
-"$verifier" "$repo_root/catalog.json" "$tmp_dir/guest-valid.json" "$repo_root/kernel-catalog.json"
+  .channels["nixos-26.11-amd64"] = {stable:null,candidate:null}
+' "$repo_root/v2/guest-catalog.json" >"$tmp_dir/guest-valid.json"
+"$verifier" "$repo_root/v2/catalog.json" "$tmp_dir/guest-valid.json" "$repo_root/kernel-catalog.json"
 jq '.channels["ubuntu-26.04-amd64"].candidate.manifest_sha256 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"' "$tmp_dir/guest-valid.json" >"$tmp_dir/guest-dangling.json"
-if "$verifier" "$repo_root/catalog.json" "$tmp_dir/guest-dangling.json" "$repo_root/kernel-catalog.json" >/dev/null 2>&1; then
+if "$verifier" "$repo_root/v2/catalog.json" "$tmp_dir/guest-dangling.json" "$repo_root/kernel-catalog.json" >/dev/null 2>&1; then
 	fail "guest catalog accepted a dangling channel"
 fi
 
 kernel_entry_a='{"kernel_id":"kernel-linux-7.1.1-yeet-v1","upstream_version":"7.1.1","packaging_revision":1,"architecture":"amd64","manifest_url":"https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.1.1-yeet-v1/kernel-manifest.json","manifest_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}'
 kernel_entry_b='{"kernel_id":"kernel-linux-7.1.0-yeet-v1","upstream_version":"7.1.0","packaging_revision":1,"architecture":"amd64","manifest_url":"https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.1.0-yeet-v1/kernel-manifest.json","manifest_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}'
 jq --argjson a "$kernel_entry_a" --argjson b "$kernel_entry_b" '.kernels = [$a, $b]' "$repo_root/kernel-catalog.json" >"$tmp_dir/kernel-unsorted.json"
-if "$verifier" "$repo_root/catalog.json" "$repo_root/guest-catalog.json" "$tmp_dir/kernel-unsorted.json" >/dev/null 2>&1; then
+if "$verifier" "$repo_root/v2/catalog.json" "$repo_root/v2/guest-catalog.json" "$tmp_dir/kernel-unsorted.json" >/dev/null 2>&1; then
 	fail "kernel catalog accepted unsorted entries"
 fi
 
-jq '.component_catalogs.kernels = "http://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/kernel-catalog.json"' "$repo_root/catalog.json" >"$tmp_dir/root-http.json"
-if "$verifier" "$tmp_dir/root-http.json" "$repo_root/guest-catalog.json" "$repo_root/kernel-catalog.json" >/dev/null 2>&1; then
+jq '.component_catalogs.kernels = "http://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/kernel-catalog.json"' "$repo_root/v2/catalog.json" >"$tmp_dir/root-http.json"
+if "$verifier" "$tmp_dir/root-http.json" "$repo_root/v2/guest-catalog.json" "$repo_root/kernel-catalog.json" >/dev/null 2>&1; then
 	fail "root catalog accepted a non-HTTPS component reference"
 fi
 
-jq -e '.schema_version == 1 and (.images | type == "array") and (.images | length > 0)' "$repo_root/catalog.json" >/dev/null
+jq -e '.schema_version == 2 and (.images | type == "array") and (.images | length > 0)' "$repo_root/v2/catalog.json" >/dev/null
 git -C "$repo_root" diff --check
 echo "component catalog contract tests passed"

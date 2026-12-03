@@ -19,6 +19,22 @@ guest kernel selector is a request that Catch resolves against verified host
 catalog metadata. No guest request may select, download, stage, or promote a
 host Firecracker runtime.
 
+## NixOS 26.11 transition
+
+Publish the first candidate with `build-nixos-26.11.yml` and the first
+unused `guest-nixos-26.11-amd64-v<N>` ID. The workflow records the verified
+manifest digest in `v2/guest-catalog.json`. For provisioning and stable
+promotion, use a Catch release that reads `v2/catalog.json`, accepts its
+versioned guest-catalog URL, and resolves a component-only image with no
+legacy manifest URL. Follow the promotion checks below before setting stable.
+
+The unversioned catalogs serve existing Catch releases that require the
+original two guest channel keys. Keep the 26.05 listing and pointers until 26.11 passes live validation. In the
+stable promotion change, remove the 26.05 listing from `catalog.json` and
+regenerate `guest-catalog.json` to clear its pointers. When changing Ubuntu candidate or stable, regenerate its compatibility
+catalog with `scripts/render-legacy-guest-catalog.sh >guest-catalog.json`
+and include both guest catalogs in the same change.
+
 ## Stable kernel package automation
 
 The scheduled stable-kernel workflow is catalog-first and requires no human

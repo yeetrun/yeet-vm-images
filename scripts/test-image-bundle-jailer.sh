@@ -6,9 +6,9 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 for file in \
 	scripts/build-ubuntu-26.04.sh \
-	scripts/build-nixos-26.05.sh \
+	scripts/build-nixos-26.11.sh \
 	.github/workflows/build-ubuntu-26.04.yml \
-	.github/workflows/build-nixos-26.05.yml
+	.github/workflows/build-nixos-26.11.yml
 do
 	for forbidden in \
 		'firecracker_version:' \

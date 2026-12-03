@@ -3,8 +3,8 @@ set -euo pipefail
 export LC_ALL=C
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-root_catalog="${1:-$repo_root/catalog.json}"
-guest_catalog="${2:-$repo_root/guest-catalog.json}"
+root_catalog="${1:-$repo_root/v2/catalog.json}"
+guest_catalog="${2:-$repo_root/v2/guest-catalog.json}"
 kernel_catalog="${3:-$repo_root/kernel-catalog.json}"
 
 command -v jq >/dev/null 2>&1 || { echo "missing required command: jq" >&2; exit 1; }
@@ -13,10 +13,10 @@ for path in "$root_catalog" "$guest_catalog" "$kernel_catalog"; do
 done
 
 jq -e '
-  .schema_version == 1 and
+  .schema_version == 2 and
   (.images | type == "array") and
   (.component_catalogs | keys == ["guest_bases", "kernels", "runtimes"]) and
-  .component_catalogs.guest_bases == "https://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/guest-catalog.json" and
+  .component_catalogs.guest_bases == "https://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/v2/guest-catalog.json" and
   .component_catalogs.kernels == "https://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/kernel-catalog.json" and
   .component_catalogs.runtimes == "https://raw.githubusercontent.com/yeetrun/yeet-vm-images/main/runtime-catalog.json"
 ' "$root_catalog" >/dev/null || { echo "invalid component catalog references: $root_catalog" >&2; exit 1; }
@@ -43,7 +43,7 @@ jq -e '
   (.guest_bases | type == "array" and all(.[]; entry)) and
   ([.guest_bases[].guest_base_id] == ([.guest_bases[].guest_base_id] | sort)) and
   (([.guest_bases[].guest_base_id] | unique | length) == (.guest_bases | length)) and
-  (.channels | keys == ["nixos-26.05-amd64", "ubuntu-26.04-amd64"]) and
+  (.channels | keys == ["nixos-26.11-amd64", "ubuntu-26.04-amd64"]) and
   all(.channels | to_entries[];
     . as $channel |
     .value.stable as $stable |
