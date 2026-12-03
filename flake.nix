@@ -90,6 +90,8 @@
           ln -s ${nixosSystem.config.system.build.toplevel} ./files/nix/var/nix/profiles/system-1-link
           ln -s system-1-link ./files/nix/var/nix/profiles/system
           ln -s /nix/var/nix/profiles/system ./files/nix/var/nix/gcroots/current-system
+          ln -s ${yeetInit} ./files/nix/var/nix/gcroots/yeet-init
+          ln -s ${yeetAgent} ./files/nix/var/nix/gcroots/yeet-agent
           ln -s /nix/var/nix/profiles/system ./files/run/current-system
           ln -s ${yeetInit}/bin/yeet-init ./files/usr/local/lib/yeet-vm/yeet-init
           ln -s ${yeetAgent}/bin/yeet-agent ./files/usr/local/lib/yeet-vm/yeet-agent
