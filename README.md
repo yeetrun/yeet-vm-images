@@ -13,7 +13,7 @@ Firecracker.
 Official payload families:
 
 - `vm://ubuntu/26.04`
-- `vm://nixos/26.05`
+- `vm://nixos/26.11`
 
 Existing immutable monolithic bundles include:
 
@@ -25,30 +25,25 @@ Existing immutable monolithic bundles include:
 - `kernel.config`
 - `checksums.txt`
 
-The stable latest manifest URLs are the catch-facing entry points:
+[The current image catalog](v2/catalog.json) lists the supported families.
+NixOS 26.11 ships as a component guest base. Its first release becomes
+available for provisioning when the stable pointer in
+[`v2/guest-catalog.json`](v2/guest-catalog.json) identifies a verified
+guest manifest. The candidate and stable pointers start empty.
 
-- Ubuntu:
-  `https://github.com/yeetrun/yeet-vm-images/releases/download/ubuntu-26.04-amd64-latest/manifest.json`
-- NixOS:
-  `https://github.com/yeetrun/yeet-vm-images/releases/download/nixos-26.05-amd64-latest/manifest.json`
-
-`catalog.json` maps official `vm://...` payload families to latest manifest
-URLs. Publishing a new image version updates the immutable release and the
-matching `*-latest` release. The catalog only changes when a family is added,
-renamed, or intentionally redirected.
-
-New component publication is additive. `guest-catalog.json`,
-`kernel-catalog.json`, and `runtime-catalog.json` own independent immutable
-guest root filesystems, boot kernels, and host Firecracker+jailer runtimes.
-Existing bundle releases and aliases remain available for old Catch clients and
-already provisioned VMs.
+The original `catalog.json` and `guest-catalog.json` serve older Catch
+releases. Ubuntu retains its existing bundle alias and component channel.
+NixOS 26.05 builds are retired. Its listing stays available through the 26.11 canary. Its immutable assets
+and catalog records remain available by release ID for existing VMs.
 
 ## How Yeet Uses These Images
 
-When a user asks Yeet for an official VM payload, catch resolves the payload
-through `catalog.json`, reads the manifest, verifies checksums, downloads the
-rootfs, kernel, and matching Firecracker and jailer binaries, then launches the
-guest through the jailer with Firecracker direct kernel boot.
+A Catch release with support for the v2 catalog resolves the guest root
+filesystem through its guest channel and selects a boot kernel and matching
+Firecracker and jailer from the kernel and runtime catalogs. It verifies the
+downloaded artifacts before launching the guest. Ubuntu also has a legacy
+bundle manifest at
+`https://github.com/yeetrun/yeet-vm-images/releases/download/ubuntu-26.04-amd64-latest/manifest.json`.
 
 Inside the guest:
 
@@ -157,7 +152,7 @@ yeet kernel apt source by default, keeps networking and firewall userspace
 available, preserves common host-tool-compatible ext4 features, and masks snapd
 because the fast image intentionally does not support snaps.
 
-### NixOS 26.05
+### NixOS 26.11
 
 The NixOS guest base is built from a flake-pinned `nixpkgs` input using NixOS
 modules. It uses the same `yeet-init` and `yeet-agent` guest integration as
@@ -180,7 +175,7 @@ Publishing is workflow-driven:
 - `publish-kernel-packages.yml` publishes the apt and Nix package sources.
 - `build-ubuntu-26.04.yml` manually publishes immutable Ubuntu guest bases and
   opens candidate-only catalog PRs.
-- `build-nixos-26.05.yml` manually publishes immutable NixOS guest bases and
+- `build-nixos-26.11.yml` manually publishes immutable NixOS guest bases and
   opens candidate-only catalog PRs.
 - `sync-latest-stable-kernel.yml` checks for newer stable kernels and opens
   reviewed kernel catalog promotions without rebuilding guest bases.

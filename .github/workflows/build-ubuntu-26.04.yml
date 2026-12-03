@@ -310,11 +310,12 @@ jobs:
             --manifest "$manifest" \
             --manifest-sha256 "$manifest_sha256" \
             --channel candidate \
-            --catalog-in guest-catalog.json \
+            --catalog-in v2/guest-catalog.json \
             --catalog-out "$RUNNER_TEMP/guest-catalog.json"
-          mv "$RUNNER_TEMP/guest-catalog.json" guest-catalog.json
+          mv "$RUNNER_TEMP/guest-catalog.json" v2/guest-catalog.json
+          scripts/render-legacy-guest-catalog.sh >guest-catalog.json
           scripts/verify-component-catalogs.sh
-          [ "$(git diff --name-only)" = guest-catalog.json ]
+          [ "$(git diff --name-only)" = "$(printf '%s\n' guest-catalog.json v2/guest-catalog.json)" ]
 
       - name: Mint repository-scoped catalog token
         id: catalog-app-token
@@ -342,7 +343,7 @@ jobs:
           git switch -c "$branch"
           git config user.name yeet-component-promotion[bot]
           git config user.email 0+yeet-component-promotion[bot]@users.noreply.github.com
-          git add -- guest-catalog.json
+          git add -- guest-catalog.json v2/guest-catalog.json
           git commit -m "catalog add $GUEST_BASE_ID candidate"
           gh auth setup-git
           git push origin "HEAD:refs/heads/$branch"

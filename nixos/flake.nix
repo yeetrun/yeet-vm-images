@@ -2,7 +2,7 @@
   description = "yeet NixOS VM";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     yeet-vm-kernel.url = "github:yeetrun/yeet-vm-images?dir=kernel-packages";
     yeet-vm-kernel.inputs.nixpkgs.follows = "nixpkgs";
   };

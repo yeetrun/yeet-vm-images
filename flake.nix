@@ -2,7 +2,7 @@
   description = "Official yeet VM image builds";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     yeet = {
       url = "github:yeetrun/yeet/main";
       flake = false;
@@ -53,7 +53,7 @@
           ./nixos/system.nix
           {
             services.yeetVmKernel.enable = true;
-            system.nixos.label = "26.05-yeet";
+            system.nixos.label = "26.11-yeet";
           }
         ];
       };
@@ -105,11 +105,11 @@
       };
     in
     {
-      nixosConfigurations.yeet-nixos-26_05 = nixosSystem;
+      nixosConfigurations.yeet-nixos-26_11 = nixosSystem;
       packages.${system} = {
         yeet-init = yeetInit;
         yeet-agent = yeetAgent;
-        nixos-26_05-rootfs = nixosRootfs;
+        nixos-26_11-rootfs = nixosRootfs;
         default = nixosRootfs;
       };
     };

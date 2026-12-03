@@ -1,10 +1,10 @@
-name: Build NixOS 26.05 guest base
+name: Build NixOS 26.11 guest base
 
 on:
   workflow_dispatch:
     inputs:
       guest_base_id:
-        description: Immutable guest base ID, for example guest-nixos-26.05-amd64-v1.
+        description: Immutable guest base ID, for example guest-nixos-26.11-amd64-v1.
         required: true
       yeet_ref:
         description: yeet repository ref used to build guest binaries.
@@ -55,7 +55,7 @@ jobs:
       - name: Validate immutable component inputs
         run: |
           set -euo pipefail
-          [[ "$GUEST_BASE_ID" =~ ^guest-nixos-26[.]05-amd64-v[1-9][0-9]*$ ]]
+          [[ "$GUEST_BASE_ID" =~ ^guest-nixos-26[.]11-amd64-v[1-9][0-9]*$ ]]
           [[ "$KERNEL_RELEASE" =~ ^kernel-linux-[0-9]+[.][0-9]+([.][0-9]+)*-yeet-v[1-9][0-9]*$ ]]
           [[ "$KERNEL_MANIFEST_SHA256" =~ ^[0-9a-f]{64}$ ]]
           [[ "$YEET_VM_IMAGES_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -114,7 +114,7 @@ jobs:
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#deadnix -- --fail .
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#nixpkgs-fmt -- --check .
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#statix -- check .
-          scripts/verify-nixos-26.05.sh
+          scripts/verify-nixos-26.11.sh
           scripts/verify-component-catalogs.sh
 
       - name: Build guest base
@@ -128,7 +128,7 @@ jobs:
             YEET_VM_IMAGE_WORK_DIR="$YEET_VM_IMAGE_WORK_DIR" \
             YEET_SOURCE_PATH="$YEET_SOURCE_PATH" \
             ZSTD_LEVEL="$ZSTD_LEVEL" \
-            scripts/build-nixos-26.05.sh "$OUT_DIR"
+            scripts/build-nixos-26.11.sh "$OUT_DIR"
 
       - name: Verify guest-base boundary
         run: |
@@ -148,7 +148,7 @@ jobs:
             .schema_version == 1 and
             .guest_base_id == $id and
             .os == "nixos" and
-            .os_version == "26.05" and
+            .os_version == "26.11" and
             .architecture == "amd64" and
             .default_kernel_channel == "stable" and
             (.rootfs.sha256 | test("^[0-9a-f]{64}$")) and
@@ -201,21 +201,25 @@ jobs:
               (.sha256["kernel.config"] | test("^[0-9a-f]{64}$"))
             ' >/dev/null
           debugfs -R "cat /etc/nixos/flake.lock" "$RUNNER_TEMP/rootfs.ext4" >"$RUNNER_TEMP/guest-flake.lock" 2>/dev/null
-          [ "$(jq -r '.nodes."yeet-vm-kernel".locked.rev' "$RUNNER_TEMP/guest-flake.lock")" = "$YEET_VM_IMAGES_REF" ]
+          jq -e --slurpfile build flake.lock --arg kernel_ref "$YEET_VM_IMAGES_REF" '
+            .nodes.nixpkgs == $build[0].nodes.nixpkgs and
+            .nodes.nixpkgs.original.ref == "nixos-26.11" and
+            .nodes."yeet-vm-kernel".locked.rev == $kernel_ref
+          ' "$RUNNER_TEMP/guest-flake.lock" >/dev/null
 
           nix_common_args=(--extra-experimental-features "nix-command flakes")
           nix_common_args+=(--override-input yeet "path:$YEET_SOURCE_PATH")
           nix_common_args+=(--override-input yeet-vm-kernel "github:yeetrun/yeet-vm-images/${YEET_VM_IMAGES_REF}?dir=kernel-packages")
-          ssh_keys_command="$(nix eval "${nix_common_args[@]}" --raw .#nixosConfigurations.yeet-nixos-26_05.config.services.openssh.authorizedKeysCommand)"
+          ssh_keys_command="$(nix eval "${nix_common_args[@]}" --raw .#nixosConfigurations.yeet-nixos-26_11.config.services.openssh.authorizedKeysCommand)"
           [ "$ssh_keys_command" = none ]
-          grow_root_script="$(nix eval "${nix_common_args[@]}" --raw .#nixosConfigurations.yeet-nixos-26_05.config.systemd.services.yeet-grow-root.script)"
+          grow_root_script="$(nix eval "${nix_common_args[@]}" --raw .#nixosConfigurations.yeet-nixos-26_11.config.systemd.services.yeet-grow-root.script)"
           # shellcheck disable=SC2016
           printf '%s\n' "$grow_root_script" | grep -q 'resize2fs "$root_source"'
 
       - name: Prepare release notes
         run: |
           cat >"$RUNNER_TEMP/guest-release-notes.md" <<EOF
-          Experimental yeet NixOS 26.05 amd64 guest base.
+          NixOS 26.11 replaces 26.05 for new yeet amd64 guest images.
 
           - Guest base: \`$GUEST_BASE_ID\`
           - Default kernel release: \`$KERNEL_RELEASE\`
@@ -328,11 +332,11 @@ jobs:
             --manifest "$manifest" \
             --manifest-sha256 "$manifest_sha256" \
             --channel candidate \
-            --catalog-in guest-catalog.json \
+            --catalog-in v2/guest-catalog.json \
             --catalog-out "$RUNNER_TEMP/guest-catalog.json"
-          mv "$RUNNER_TEMP/guest-catalog.json" guest-catalog.json
+          mv "$RUNNER_TEMP/guest-catalog.json" v2/guest-catalog.json
           scripts/verify-component-catalogs.sh
-          [ "$(git diff --name-only)" = guest-catalog.json ]
+          [ "$(git diff --name-only)" = v2/guest-catalog.json ]
 
       - name: Mint repository-scoped catalog token
         id: catalog-app-token
@@ -360,7 +364,7 @@ jobs:
           git switch -c "$branch"
           git config user.name yeet-component-promotion[bot]
           git config user.email 0+yeet-component-promotion[bot]@users.noreply.github.com
-          git add -- guest-catalog.json
+          git add -- v2/guest-catalog.json
           git commit -m "catalog add $GUEST_BASE_ID candidate"
           gh auth setup-git
           git push origin "HEAD:refs/heads/$branch"

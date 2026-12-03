@@ -14,16 +14,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1780734595,
-        "narHash": "sha256-DmTfP92QFYRLOGXlMIE54MAgxSJjDWocl3gRNOu72Os=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9b696460ac78b5ccfc17c854d8c976f20456e943",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -39,11 +39,11 @@
     "yeet": {
       "flake": false,
       "locked": {
-        "lastModified": 1780863641,
-        "narHash": "sha256-OweLahKg0YZSVDpl74TFYzzyVbOk/PjNlu/b8dDG7qo=",
+        "lastModified": 1795879691,
+        "narHash": "sha256-dsrl6NxbFufkerMzfAl+wdaHxIK2cSonCrEBpqonbWc=",
         "owner": "yeetrun",
         "repo": "yeet",
-        "rev": "fcf5c77d1e6b00ef05c4213e01d2783943dec7f1",
+        "rev": "ac7c0b728ab4a2dc11d0bbbfbfeaf74efa534df7",
         "type": "github"
       },
       "original": {

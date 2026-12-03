@@ -27,8 +27,8 @@ for cmd in awk cat chmod cp date debugfs dirname dumpe2fs e2fsck find git grep i
 	require "$cmd"
 done
 
-if ! [[ "$guest_base_id" =~ ^guest-nixos-26[.]05-amd64-v[1-9][0-9]*$ ]]; then
-	echo "YEET_VM_GUEST_BASE_ID must be guest-nixos-26.05-amd64-vN: $guest_base_id" >&2
+if ! [[ "$guest_base_id" =~ ^guest-nixos-26[.]11-amd64-v[1-9][0-9]*$ ]]; then
+	echo "YEET_VM_GUEST_BASE_ID must be guest-nixos-26.11-amd64-vN: $guest_base_id" >&2
 	exit 1
 fi
 if ! [[ "$kernel_release" =~ ^kernel-linux-([0-9]+[.][0-9]+([.][0-9]+)*)-yeet-v([1-9][0-9]*)$ ]]; then
@@ -97,8 +97,8 @@ nix --extra-experimental-features "nix-command flakes" flake lock "$guest_config
 nix_common_args+=(--override-input nixos-guest-config "path:$guest_config_dir")
 echo "Pinned guest yeet-vm-kernel input to ${guest_kernel_ref}"
 
-echo "Building NixOS 26.05 rootfs..."
-nix build "${nix_common_args[@]}" --print-build-logs --out-link "$work_dir/rootfs-result" .#packages.x86_64-linux.nixos-26_05-rootfs
+echo "Building NixOS 26.11 rootfs..."
+nix build "${nix_common_args[@]}" --print-build-logs --out-link "$work_dir/rootfs-result" .#packages.x86_64-linux.nixos-26_11-rootfs
 rootfs_result="$(readlink -f "$work_dir/rootfs-result")"
 if [ ! -s "$rootfs_result" ]; then
 	echo "NixOS rootfs build did not produce a file: $rootfs_result" >&2
@@ -210,7 +210,7 @@ guest_flake_lock_sha="$(sha256sum "$guest_config_dir/flake.lock" | awk '{ print 
 "$(cd "$(dirname "$0")" && pwd)/render-guest-manifest.sh" \
 	--guest-base-id "$guest_base_id" \
 	--os nixos \
-	--os-version 26.05 \
+	--os-version 26.11 \
 	--architecture amd64 \
 	--rootfs "$out_dir/rootfs.ext4.zst" \
 	--uncompressed-bytes "$rootfs_size" \
@@ -240,7 +240,7 @@ jq -n \
 		source: {
 			images_commit: $images_source_rev,
 			workflow_run_url: $workflow_run_url,
-			nixpkgs_ref: "nixos-26.05",
+			nixpkgs_ref: "nixos-26.11",
 			nixpkgs_commit: $nixpkgs_rev,
 			yeet_commit: $yeet_rev,
 			kernel_package_commit: $guest_kernel_ref,

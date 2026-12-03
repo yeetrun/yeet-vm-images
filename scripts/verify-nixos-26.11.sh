@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Assertions match literal shell and Nix source.
 # Copyright (c) 2025 AUTHORS All rights reserved.
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
@@ -37,7 +38,7 @@ if [ -n "${YEET_SOURCE_PATH:-}" ]; then
 fi
 
 config_probe="$(
-	nix eval "${nix_common_args[@]}" --json ".#nixosConfigurations.yeet-nixos-26_05.config" --apply '
+	nix eval "${nix_common_args[@]}" --json ".#nixosConfigurations.yeet-nixos-26_11.config" --apply '
 cfg:
 let
   serviceNames = [
@@ -69,6 +70,8 @@ let
     })
     modprobeUnits);
 in {
+  release = cfg.system.nixos.release;
+  stateVersion = cfg.system.stateVersion;
   nixFeatures = cfg.nix.settings.experimental-features;
   nixPath = cfg.nix.nixPath;
   environmentPathsToLink = cfg.environment.pathsToLink;
@@ -104,6 +107,7 @@ assert_probe() {
 	}
 }
 
+assert_probe '.release == "26.11" and .stateVersion == .release' "new guests must run NixOS 26.11 with matching state defaults"
 assert_probe '.nixFeatures | index("nix-command") != null and index("flakes") != null' "nix-command and flakes must be enabled by default"
 assert_probe '.nixPath | map(startswith("nixpkgs=")) | any' "nixos-rebuild must find nixpkgs by default"
 assert_probe '.nixPath | index("nixos-config=/etc/nixos/configuration.nix") == null' "flake-first image must not wire nixos-config to /etc/nixos/configuration.nix"
@@ -149,11 +153,11 @@ grep -Fq 'postMinimizeHeadroomMiB = 512;' "$repo_root/flake.nix" || {
 	echo "NixOS rootfs must keep first-boot activation headroom" >&2
 	exit 1
 }
-grep -Fq 'NixOS rootfs must have at least 256 MiB free before first boot activation' "$repo_root/scripts/build-nixos-26.05.sh" || {
+grep -Fq 'NixOS rootfs must have at least 256 MiB free before first boot activation' "$repo_root/scripts/build-nixos-26.11.sh" || {
 	echo "NixOS build script must validate first-boot activation headroom" >&2
 	exit 1
 }
-grep -Fq 'NixOS rootfs must have at least 256 MiB free before first boot activation' "$repo_root/.github/workflows/build-nixos-26.05.yml" || {
+grep -Fq 'NixOS rootfs must have at least 256 MiB free before first boot activation' "$repo_root/.github/workflows/build-nixos-26.11.yml" || {
 	echo "NixOS workflow must validate first-boot activation headroom" >&2
 	exit 1
 }
@@ -227,7 +231,7 @@ let
     "modprobe@efi_pstore"
     "modprobe@fuse"
   ];
-  cfg = (flake.nixosConfigurations.yeet-nixos-26_05.extendModules {
+  cfg = (flake.nixosConfigurations.yeet-nixos-26_11.extendModules {
     modules = [
       ({ lib, ... }: {
         boot.kernel.enable = true;
@@ -276,4 +280,4 @@ printf '%s\n' "$override_probe" | jq -e '
 	exit 1
 }
 
-echo "NixOS 26.05 yeet microVM profile verified"
+echo "NixOS 26.11 yeet microVM profile verified"

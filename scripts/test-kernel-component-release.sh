@@ -84,8 +84,8 @@ jq -e --arg kernel_id "$kernel_id" --arg manifest_sha "$manifest_sha" \
 ' "$tmp_dir/kernel-catalog.json" >/dev/null
 
 "$repo_root/scripts/verify-component-catalogs.sh" \
-	"$repo_root/catalog.json" \
-	"$repo_root/guest-catalog.json" \
+	"$repo_root/v2/catalog.json" \
+	"$repo_root/v2/guest-catalog.json" \
 	"$tmp_dir/kernel-catalog.json"
 
 printf '%s\n' 'kernel component release tests passed'

@@ -7,7 +7,7 @@ if [ "$script_dir" = "$script_source" ]; then
 	script_dir="."
 fi
 repo_root="$(cd "$script_dir/.." && pwd)"
-catalog="$repo_root/catalog.json"
+catalog="$repo_root/v2/catalog.json"
 manifest_version_pattern='(v[0-9]+|kernel-[0-9]+[.][0-9]+([.][0-9]+)?-v[0-9]+)'
 
 require() {
@@ -27,14 +27,15 @@ jq -e '
   def supported_capabilities: ["guest_agent", "guest_init", "rsync"];
   def payload_version_prefix:
     (.payload | sub("^vm://"; "") | gsub("/"; "-")) + "-" + .architecture + "-";
-  .schema_version == 1 and
+  .schema_version == 2 and
   (.images | type == "array") and
   (.images | length > 0) and
   all(.images[]; (
     (.payload | type == "string" and startswith("vm://")) and
     (.name | type == "string" and length > 0) and
     (.architecture == "amd64") and
-    (.manifest_url | type == "string" and startswith("https://github.com/yeetrun/yeet-vm-images/releases/download/")) and
+    (if .payload == "vm://nixos/26.11" then (has("manifest_url") | not) else
+      (.manifest_url | type == "string" and startswith("https://github.com/yeetrun/yeet-vm-images/releases/download/")) end) and
     (.version_prefix | type == "string" and test("^[a-z0-9]+-[0-9]+[.][0-9]+-amd64-$")) and
     (.version_prefix == payload_version_prefix) and
     (.default_user | type == "string" and test("^[A-Za-z_][A-Za-z0-9_-]*$")) and
@@ -51,12 +52,10 @@ if [ -n "$duplicates" ]; then
 	exit 1
 fi
 
-for payload in "vm://ubuntu/26.04" "vm://nixos/26.05"; do
-	if ! jq -e --arg payload "$payload" '[.images[].payload] | index($payload) != null' "$catalog" >/dev/null; then
-		echo "missing required catalog payload: $payload" >&2
-		exit 1
-	fi
-done
+jq -e '[.images[].payload] | sort == ["vm://nixos/26.11", "vm://ubuntu/26.04"]' "$catalog" >/dev/null || {
+	echo "unexpected supported image families" >&2
+	exit 1
+}
 
 default_count="$(jq '[.images[] | select(.default == true)] | length' "$catalog")"
 if [ "$default_count" -gt 1 ]; then
@@ -70,7 +69,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-jq -c '.images[]' "$catalog" | while IFS= read -r image; do
+jq -c '.images[] | select(has("manifest_url"))' "$catalog" | while IFS= read -r image; do
 	payload="$(jq -r '.payload' <<<"$image")"
 	manifest_url="$(jq -r '.manifest_url' <<<"$image")"
 	version_prefix="$(jq -r '.version_prefix' <<<"$image")"
