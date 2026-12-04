@@ -92,7 +92,7 @@
       ],
       "properties": {
         "repository": {
-          "const": "yeetrun/yeet"
+          "enum": ["yeetrun/yeet", "yeetrun/yeet-os"]
         },
         "commit": {
           "type": "string",

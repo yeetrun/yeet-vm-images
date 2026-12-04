@@ -31,9 +31,11 @@ done
 # The closed contract binds repository provenance and the exact Yeet code tested.
 "$schema_validator" --schemafile "$schema" "$fixture" >/dev/null
 "$schema_validator" --schemafile "$schema" "$canary_fixture" >/dev/null
+jq '.tested_yeet.repository="yeetrun/yeet"' "$fixture" >"$tmp_dir/historical-integration.json"
+"$schema_validator" --schemafile "$schema" "$tmp_dir/historical-integration.json" >/dev/null
 jq -e '
   .tested_yeet == {
-    repository: "yeetrun/yeet",
+    repository: "yeetrun/yeet-os",
     commit: "76543210fedcba9876543210fedcba9876543210"
   } and
   .artifacts == {

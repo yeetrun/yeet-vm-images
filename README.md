@@ -288,15 +288,11 @@ serialize independent administrator actions.
 Runtime integration is tracked separately from candidate publication. The
 `test-firecracker-runtime-kvm.yml` workflow accepts only an exact runtime ID and
 manifest digest, exact immutable Ubuntu/NixOS guest-base and current/previous
-kernel release IDs, and a full Yeet commit. It checks out that Yeet commit and requires
-its repository-owned `scripts/test-firecracker-runtime-integration.sh` driver;
-there is no runner-installed helper or direct-Firecracker fallback. The driver
-lands with Catch runtime management, so `runtime-integration.json` is currently
-a closed dormant gate: `enabled` is false and all release-event inputs are
-null. Enabling it requires a reviewed commit that supplies every exact input.
-Until then, native runtime release events are verified and reported without
-scheduling a KVM runner, while a new manual recovery run can provide the exact
-inputs after the driver exists.
+kernel release IDs, and a full commit from `yeetrun/yeet-os`. Manual runs default
+to the commit for v0.12.15. The runner builds Catch from the release's `yeet/`
+Go module and runs its `yeet/scripts/test-firecracker-runtime-integration.sh`
+driver. Automatic runs on runtime publication remain disabled in
+`runtime-integration.json` until all release-event inputs are pinned.
 
 A passed run publishes exactly `runtime-attestation.json` and
 `runtime-attestation.sha256` in a new immutable

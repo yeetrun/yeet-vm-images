@@ -64,7 +64,7 @@ jq -n \
     subject: {runtime_id: $runtime_id, manifest_sha256: $manifest_sha256},
     runner: {class: "self-hosted-linux-kvm", architecture: "amd64"},
     source: {repository: "yeetrun/yeet-vm-images", commit: $source_commit, workflow_run: $workflow_run},
-    tested_yeet: {repository: "yeetrun/yeet", commit: $yeet_commit},
+    tested_yeet: {repository: "yeetrun/yeet-os", commit: $yeet_commit},
     artifacts: {
       ubuntu_guest_release: $ubuntu,
       nixos_guest_release: $nixos,

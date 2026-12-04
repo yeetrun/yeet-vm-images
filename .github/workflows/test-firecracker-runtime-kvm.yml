@@ -30,7 +30,8 @@ on:
         required: true
         type: string
       yeet_ref:
-        description: Exact full Yeet commit containing the repository-owned integration driver.
+        description: Exact yeetrun/yeet-os commit containing Catch (defaults to v0.12.15).
+        default: 40734a26653b5e9641bcbf9ae86dcd8b163e47f0
         required: true
         type: string
 
@@ -178,12 +179,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Checkout the exact Yeet commit
+      - name: Checkout the exact Yeet OS commit
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
-          repository: yeetrun/yeet
+          repository: yeetrun/yeet-os
           ref: ${{ needs.normalize.outputs.yeet_ref }}
-          path: yeet-src
+          path: yeet-os-src
           fetch-depth: 0
           persist-credentials: false
 
@@ -194,9 +195,9 @@ jobs:
         run: |
           set -euo pipefail
           [ "$(git rev-parse HEAD)" = "$HARNESS_COMMIT" ]
-          [ "$(git -C yeet-src rev-parse HEAD)" = "$YEET_COMMIT" ]
-          [ -x yeet-src/scripts/test-firecracker-runtime-integration.sh ] || {
-            echo "The exact Yeet commit does not contain scripts/test-firecracker-runtime-integration.sh. Complete Catch runtime management and start a new manual recovery run." >&2
+          [ "$(git -C yeet-os-src rev-parse HEAD)" = "$YEET_COMMIT" ]
+          [ -x yeet-os-src/yeet/scripts/test-firecracker-runtime-integration.sh ] || {
+            echo "The selected Yeet OS commit is missing the Catch integration driver." >&2
             exit 1
           }
 
@@ -211,8 +212,8 @@ jobs:
       - name: Install the exact Yeet Go toolchain
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
-          go-version-file: yeet-src/go.mod
-          cache-dependency-path: yeet-src/go.sum
+          go-version-file: yeet-os-src/yeet/go.mod
+          cache-dependency-path: yeet-os-src/yeet/go.sum
 
       - name: Check KVM runner prerequisites and execute the pinned matrix
         env:
@@ -224,7 +225,7 @@ jobs:
           CURRENT_KERNEL_RELEASE: ${{ needs.normalize.outputs.current_kernel_release }}
           PREVIOUS_KERNEL_RELEASE: ${{ needs.normalize.outputs.previous_kernel_release }}
           YEET_COMMIT: ${{ needs.normalize.outputs.yeet_ref }}
-          YEET_KVM_YEET_SOURCE_DIR: ${{ github.workspace }}/yeet-src
+          YEET_KVM_YEET_SOURCE_DIR: ${{ github.workspace }}/yeet-os-src
         run: |
           set -euo pipefail
           [ ! -L /var/lib/yeet-runtime-integration ] || {

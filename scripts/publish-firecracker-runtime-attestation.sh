@@ -35,10 +35,12 @@ case "$kind" in integration|canary) ;; *) fail "invalid attestation kind" ;; esa
 repository=yeetrun/yeet-vm-images
 if [ "$kind" = integration ]; then
 	workflow_file=.github/workflows/test-firecracker-runtime-kvm.yml
+	tested_repository=yeetrun/yeet-os
 	publisher_job=publish-firecracker-runtime-integration
 	identity_prefix=YEET_INTEGRATION_WORKFLOW
 else
 	workflow_file=.github/workflows/canary-firecracker-runtime.yml
+	tested_repository=yeetrun/yeet
 	publisher_job=publish-firecracker-runtime-canary
 	identity_prefix=YEET_CANARY_WORKFLOW
 fi
@@ -63,12 +65,12 @@ elif [ -z "$schema_validator" ] && command -v mise >/dev/null 2>&1; then schema_
 [ -n "$schema_validator" ] && [ -x "$schema_validator" ] || fail "missing required command: check-jsonschema"
 "$schema_validator" --schemafile "$repo_root/schemas/firecracker-runtime-attestation.schema.json" "$attestation" >/dev/null || fail "attestation is not schema-valid"
 jq -e --arg kind "$kind" --arg runtime "$runtime_id" --arg manifest "$manifest_sha256" --arg commit "$target" --arg run "$run_id" \
-	--arg yeet "$yeet_commit" --arg ubuntu "$ubuntu_guest_release" --arg nixos "$nixos_guest_release" \
+	--arg tested_repository "$tested_repository" --arg yeet "$yeet_commit" --arg ubuntu "$ubuntu_guest_release" --arg nixos "$nixos_guest_release" \
 	--arg current "$current_kernel_release" --arg previous "$previous_kernel_release" '
 	  .kind == $kind and .result == "passed" and
   .subject == {runtime_id:$runtime,manifest_sha256:$manifest} and
   .source == {repository:"yeetrun/yeet-vm-images",commit:$commit,workflow_run:$run} and
-  .tested_yeet == {repository:"yeetrun/yeet",commit:$yeet} and
+  .tested_yeet == {repository:$tested_repository,commit:$yeet} and
   .artifacts == {ubuntu_guest_release:$ubuntu,nixos_guest_release:$nixos,current_kernel_release:$current,previous_kernel_release:$previous} and
   all(.matrix[]; . == "passed") and
   ((.started_at | fromdateiso8601) <= (.completed_at | fromdateiso8601))
