@@ -34,6 +34,10 @@ let
             cores = 3;
             memorySize = 4096;
             diskSize = 40960;
+            emptyDiskImages = [{
+              size = 32768;
+              driveConfig.deviceExtraOpts.serial = "matrix-zfs";
+            }];
             qemu.forceAccel = true;
             qemu.options = [ "-cpu host" ];
             sharedDirectories = {
@@ -65,8 +69,9 @@ let
               test -f /etc/yeet-os/managed
               test -c /dev/kvm
               install -d -o root -g root -m 0755 /var/lib/yeet-runtime-integration
-              truncate -s 12G /var/lib/matrix-zfs
-              zpool create -m none matrix /var/lib/matrix-zfs
+              zpool create -m none matrix /dev/disk/by-id/virtio-matrix-zfs
+              # Catch requires at least 12 GiB of usable ZFS capacity for a new VM.
+              test "$(zfs get -Hp -o value available matrix)" -ge "$((12 * 1024 ** 3))"
               cd /mnt/ci/harness
               export YEET_KVM_YEET_SOURCE_DIR=/mnt/ci/yeet-os
               mapfile -t context < /mnt/ci/context
