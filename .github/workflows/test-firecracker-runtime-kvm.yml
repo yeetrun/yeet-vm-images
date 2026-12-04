@@ -205,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y curl gh git jq pipx python3
+          sudo apt-get install -y git jq nix-bin pipx python3
           pipx install check-jsonschema==0.37.4
           echo "$HOME/.local/bin" >>"$GITHUB_PATH"
 
@@ -228,14 +228,9 @@ jobs:
           YEET_KVM_YEET_SOURCE_DIR: ${{ github.workspace }}/yeet-os-src
         run: |
           set -euo pipefail
-          [ ! -L /var/lib/yeet-runtime-integration ] || {
-            echo "Integration root must not be a symbolic link" >&2
-            exit 1
-          }
-          sudo install -d -o root -g root -m 0755 /var/lib/yeet-runtime-integration
           started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           echo "started_at=$started_at" >>"$GITHUB_ENV"
-          scripts/test-firecracker-runtime-kvm.sh \
+          scripts/run-kvm-on-yeet-os.sh "$RUNNER_TEMP/runtime-matrix.json" \
             --runtime-release "$RUNTIME_ID" \
             --runtime-manifest-sha256 "$MANIFEST_SHA256" \
             --ubuntu-guest-release "$UBUNTU_GUEST_RELEASE" \
@@ -243,8 +238,7 @@ jobs:
             --current-kernel-release "$CURRENT_KERNEL_RELEASE" \
             --previous-kernel-release "$PREVIOUS_KERNEL_RELEASE" \
             --yeet-ref "$YEET_COMMIT" \
-            --work-dir "/var/lib/yeet-runtime-integration/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --matrix-out "$RUNNER_TEMP/runtime-matrix.json"
+            --work-dir "/var/lib/yeet-runtime-integration/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 
       - name: Write exact integration evidence
         env:

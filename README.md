@@ -289,7 +289,9 @@ Runtime integration is tracked separately from candidate publication. The
 `test-firecracker-runtime-kvm.yml` workflow accepts only an exact runtime ID and
 manifest digest, exact immutable Ubuntu/NixOS guest-base and current/previous
 kernel release IDs, and a full commit from `yeetrun/yeet-os`. Manual runs default
-to the commit for v0.12.15. The runner builds Catch from the release's `yeet/`
+to the commit for v0.12.15. The Ubuntu KVM runner boots a disposable Yeet OS
+host from the same checkout, with nested KVM and a private ZFS pool. Inside
+that host the runner builds Catch from the release's `yeet/`
 Go module and runs its `yeet/scripts/test-firecracker-runtime-integration.sh`
 driver. Automatic runs on runtime publication remain disabled in
 `runtime-integration.json` until all release-event inputs are pinned.
