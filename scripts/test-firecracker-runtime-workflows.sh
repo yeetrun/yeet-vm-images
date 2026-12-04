@@ -143,7 +143,9 @@ require_text "$integration" 'runs-on: [self-hosted, linux, x64, kvm, yeet-runtim
 require_text "$integration" 'sudo apt-get install -y curl gh git jq pipx python3' "integration runner dependencies are not installed by the pinned workflow"
 require_text "$integration" 'pipx install check-jsonschema==0.37.4' "integration schema validator is not pinned by the workflow"
 require_text "$integration" 'uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16' "integration Go toolchain action is missing or not pinned"
-require_text "$integration" 'go-version-file: yeet-src/go.mod' "integration Go version is not bound to the exact Yeet commit"
+require_text "$integration" 'repository: yeetrun/yeet-os' "integration must check out the Yeet OS repository"
+require_text "$integration" 'default: 40734a26653b5e9641bcbf9ae86dcd8b163e47f0' "integration default must pin Yeet OS v0.12.15"
+require_text "$integration" 'go-version-file: yeet-os-src/yeet/go.mod' "integration Go version is not bound to the exact Yeet commit"
 require_text "$integration" 'sudo install -d -o root -g root -m 0755 /var/lib/yeet-runtime-integration' "integration root is not created with trusted host ownership and mode"
 require_text "$integration" '--work-dir "/var/lib/yeet-runtime-integration/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"' "integration VM state is not rooted below a trusted host directory"
 require_text "$integration" '    environment: firecracker-runtime-integration-publish' "integration publishing environment is missing"
@@ -165,7 +167,7 @@ require_text "$integration" 'YEET_INTEGRATION_WORKFLOW_REPOSITORY: ${{ job.workf
 require_text "$integration" 'YEET_INTEGRATION_WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}' "integration workflow path identity is missing"
 require_text "$integration" 'YEET_INTEGRATION_WORKFLOW_REF: ${{ job.workflow_ref }}' "integration workflow ref identity is missing"
 require_text "$integration" 'YEET_INTEGRATION_WORKFLOW_SHA: ${{ job.workflow_sha }}' "integration workflow SHA identity is missing"
-require_text "$integration" 'yeet-src/scripts/test-firecracker-runtime-integration.sh' "exact Yeet checkout integration driver is not required"
+require_text "$integration" 'yeet-os-src/yeet/scripts/test-firecracker-runtime-integration.sh' "exact Yeet checkout integration driver is not required"
 reject_text "$integration" '/usr/local' "integration workflow depends on unversioned runner state"
 python3 - "$integration" <<'PY'
 from pathlib import Path

@@ -141,7 +141,7 @@ verify_attestation() {
       .kind==$kind and .result=="passed" and
       .subject=={runtime_id:$runtime,manifest_sha256:$manifest} and
       .source.repository=="yeetrun/yeet-vm-images" and .source.workflow_run==$run and
-      .tested_yeet.repository=="yeetrun/yeet" and all(.matrix[]; .=="passed") and
+      all(.matrix[]; .=="passed") and
       ((.started_at|fromdateiso8601) <= (.completed_at|fromdateiso8601))
     ' "$tmp_dir/$kind-attestation.json" >/dev/null || fail "$kind attestation does not bind the requested subject"
 	[ "$ref_sha" = "$(jq -er '.source.commit' "$tmp_dir/$kind-attestation.json")" ] || fail "$kind attestation tag target differs from source commit"

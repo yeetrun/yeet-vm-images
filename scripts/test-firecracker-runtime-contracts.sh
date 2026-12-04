@@ -99,7 +99,7 @@ attestation_filter='
   .source.repository == "yeetrun/yeet-vm-images" and
   (.source.commit | commit) and
   (.source.workflow_run | type == "string" and test("^[1-9][0-9]*$")) and
-  .tested_yeet.repository == "yeetrun/yeet" and
+  .tested_yeet.repository == "yeetrun/yeet-os" and
   (.tested_yeet.commit | commit) and
   (.artifacts | keys == ["current_kernel_release", "nixos_guest_release", "previous_kernel_release", "ubuntu_guest_release"]) and
   (.artifacts.ubuntu_guest_release | test("^guest-ubuntu-[0-9]+[.][0-9]+-amd64-v[1-9][0-9]*$")) and

@@ -80,6 +80,7 @@ if [ "$test_mode" != 1 ]; then
 	yeet_source="${YEET_KVM_YEET_SOURCE_DIR:-}"
 	[ -d "$yeet_source/.git" ] || fail "checked-out Yeet source is missing"
 	[ "$(git -C "$yeet_source" rev-parse HEAD)" = "$yeet_ref" ] || fail "checked-out Yeet commit differs from --yeet-ref"
+	if [ -f "$yeet_source/yeet/go.mod" ]; then yeet_source="$yeet_source/yeet"; fi
 else
 	test_user=yeet-vm test_uid=20001 test_gid=20001
 	yeet_source="${YEET_KVM_YEET_SOURCE_DIR:-$work_dir/yeet-source}"
