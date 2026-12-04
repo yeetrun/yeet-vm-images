@@ -24,7 +24,8 @@ printf '%s\0' "$@" >"$MATRIX_EXCHANGE/args"
 nix --extra-experimental-features 'nix-command flakes' build --impure \
   --file "$repo/nix/ci/kvm-host.nix" --argstr osSource "$YEET_KVM_YEET_SOURCE_DIR" \
   --argstr revision "$revision" --out-link "$scratch/vm"
-export NIX_DISK_IMAGE="$scratch/host.qcow2"
+export NIX_DISK_IMAGE="$scratch/host.qcow2" TMPDIR="$scratch/qemu" USE_TMPDIR=1
+mkdir "$TMPDIR"
 # Keep QEMU and its disk local to the job. The guest powers off after the matrix.
 (cd "$scratch" && timeout 95m ./vm/bin/run-kvm-matrix-vm </dev/null)
 install -m 0644 "$MATRIX_EXCHANGE/runtime-matrix.json" "$matrix_out"
