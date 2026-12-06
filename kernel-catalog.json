@@ -216,13 +216,21 @@
       "architecture": "amd64",
       "manifest_url": "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.7-yeet-v1/kernel-manifest.json",
       "manifest_sha256": "e28cd6470ae842f0cfcbda5b032f27c2de793483a68f591f1fa9528bcc208fbe"
+    },
+    {
+      "kernel_id": "kernel-linux-7.3.8-yeet-v1",
+      "upstream_version": "7.3.8",
+      "packaging_revision": 1,
+      "architecture": "amd64",
+      "manifest_url": "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.8-yeet-v1/kernel-manifest.json",
+      "manifest_sha256": "2f32984ff0f5b5f822010dce11741cb91390398127016b4b5394581123904434"
     }
   ],
   "channels": {
     "amd64": {
       "stable": {
-        "kernel_id": "kernel-linux-7.3.7-yeet-v1",
-        "manifest_sha256": "e28cd6470ae842f0cfcbda5b032f27c2de793483a68f591f1fa9528bcc208fbe"
+        "kernel_id": "kernel-linux-7.3.8-yeet-v1",
+        "manifest_sha256": "2f32984ff0f5b5f822010dce11741cb91390398127016b4b5394581123904434"
       },
       "candidate": {
         "kernel_id": "kernel-linux-7.2-yeet-v2",
