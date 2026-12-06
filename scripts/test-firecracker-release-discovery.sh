@@ -8,6 +8,7 @@ testdata_dir="$repo_root/scripts/testdata"
 base_fixture="$testdata_dir/firecracker-releases-v1.16.1.json"
 tags_fixture="$testdata_dir/firecracker-release-tags.txt"
 api_url="https://api.github.com/repos/firecracker-microvm/firecracker/releases?per_page=100"
+unset FIRECRACKER_RELEASE_API_TOKEN
 
 tmp_dir="$(mktemp -d)"
 cleanup() {
@@ -62,6 +63,7 @@ url=""
 http_status=200
 accept_seen=false
 user_agent_seen=false
+auth_seen=false
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--disable)
@@ -87,6 +89,7 @@ while [ "$#" -gt 0 ]; do
 			case "$2" in
 				"Accept: application/vnd.github+json") accept_seen=true ;;
 				"User-Agent: yeet-vm-images-firecracker-release-discovery/1") user_agent_seen=true ;;
+				"Authorization: Bearer fixture-api-token") auth_seen=true ;;
 				*)
 					echo "mock curl received an unknown header: $2" >&2
 					exit 91
@@ -125,6 +128,10 @@ if [ "${YEET_TEST_CURL_SCENARIO:-forbid}" = "forbid" ]; then
 fi
 if [ "$accept_seen" != true ] || [ "$user_agent_seen" != true ]; then
 	echo "missing explicit GitHub API Accept or User-Agent header" >&2
+	exit 98
+fi
+if [ "$auth_seen" != "${YEET_TEST_CURL_AUTH_REQUIRED:-false}" ]; then
+	echo "unexpected GitHub API authentication for discovery" >&2
 	exit 98
 fi
 if [ -z "$headers" ] || [ -z "$body" ] || [ -z "$write_out" ] || [ -z "$url" ]; then
@@ -421,7 +428,10 @@ jq -e '.upstream_version == "v1.16.1"' <<<"$hostile_curl_config_result" >/dev/nu
 [ "$(wc -l <"$curl_log" | tr -d ' ')" = 2 ] || fail "hostile curl config changed pagination behavior"
 
 : >"$curl_log"
-paginated_result="$(YEET_TEST_CURL_SCENARIO=paginated "${online_env[@]}" "$discovery_resolver")"
+paginated_result="$(
+	FIRECRACKER_RELEASE_API_TOKEN=fixture-api-token YEET_TEST_CURL_AUTH_REQUIRED=true \
+		YEET_TEST_CURL_SCENARIO=paginated "${online_env[@]}" "$discovery_resolver"
+)"
 jq -e '.upstream_version == "v1.16.1"' <<<"$paginated_result" >/dev/null
 [ "$(wc -l <"$curl_log" | tr -d ' ')" = 2 ] || fail "paginated discovery did not fetch exactly two pages"
 grep -Fq "$api_url" "$curl_log" || fail "discovery did not use the official GitHub API endpoint"
@@ -484,8 +494,11 @@ fi
 
 assert_failure_contains "pagination loop" "loop" \
 	env YEET_TEST_CURL_SCENARIO=loop "${online_env[@]:1}" "$discovery_resolver"
+: >"$curl_log"
 assert_failure_contains "unexpected pagination host" "pagination URL" \
-	env YEET_TEST_CURL_SCENARIO=unexpected-next-host "${online_env[@]:1}" "$discovery_resolver"
+	env FIRECRACKER_RELEASE_API_TOKEN=fixture-api-token YEET_TEST_CURL_AUTH_REQUIRED=true \
+	YEET_TEST_CURL_SCENARIO=unexpected-next-host "${online_env[@]:1}" "$discovery_resolver"
+[ "$(wc -l <"$curl_log" | tr -d ' ')" = 1 ] || fail "unexpected pagination host was fetched"
 assert_failure_contains "redirect to unexpected host" "effective URL" \
 	env YEET_TEST_CURL_SCENARIO=redirected-host "${online_env[@]:1}" "$discovery_resolver"
 assert_failure_contains "exit-zero HTTP redirect status" "HTTP 302" \

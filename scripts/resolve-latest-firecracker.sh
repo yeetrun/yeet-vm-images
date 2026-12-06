@@ -326,6 +326,14 @@ if [ "$fixture_mode" = true ]; then
 	releases_file="$fixture"
 else
 	require curl
+	api_headers=(
+		--header 'Accept: application/vnd.github+json'
+		--header 'User-Agent: yeet-vm-images-firecracker-release-discovery/1'
+	)
+	if [ -n "${FIRECRACKER_RELEASE_API_TOKEN:-}" ]; then
+		api_headers+=(--header "Authorization: Bearer $FIRECRACKER_RELEASE_API_TOKEN")
+	fi
+	unset FIRECRACKER_RELEASE_API_TOKEN
 	tmp_dir="$(mktemp -d)"
 	releases_file="$tmp_dir/releases.json"
 	seen_urls="$tmp_dir/seen-urls.txt"
@@ -353,8 +361,7 @@ else
 				--connect-timeout 15 \
 				--max-time 60 \
 				--retry 3 \
-				--header 'Accept: application/vnd.github+json' \
-				--header 'User-Agent: yeet-vm-images-firecracker-release-discovery/1' \
+				"${api_headers[@]}" \
 				--dump-header "$headers" \
 				--output "$body" \
 				--write-out $'%{http_code}\n%{url_effective}' \

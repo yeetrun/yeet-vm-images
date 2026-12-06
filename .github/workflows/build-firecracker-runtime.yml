@@ -78,7 +78,7 @@ jobs:
               exit 1
             }
           else
-            upstream="$(scripts/resolve-latest-firecracker.sh)"
+            upstream="$(FIRECRACKER_RELEASE_API_TOKEN="$GH_TOKEN" scripts/resolve-latest-firecracker.sh)"
             upstream_version="$(jq -er '.upstream_version' <<<"$upstream")"
           fi
           scripts/resolve-firecracker-runtime-policy.py security/firecracker-runtime-policy.json "$upstream_version" >/dev/null || {
