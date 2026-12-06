@@ -1,11 +1,11 @@
 {
-  kernelVersion = "7.3.7";
-  releaseId = "kernel-linux-7.3.7-yeet-v1";
-  manifestSha256 = "e28cd6470ae842f0cfcbda5b032f27c2de793483a68f591f1fa9528bcc208fbe";
-  vmlinuxUrl = "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.7-yeet-v1/vmlinux";
-  kernelConfigUrl = "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.7-yeet-v1/kernel.config";
-  vmlinuxHash = "sha256-zrjifV5hOgRM1Fjkv++GQcmYWA+jyey00oixkzHL+/U=";
-  kernelConfigHash = "sha256-L/LwvafQ4VoBIWXOxcdb01hTd4nWuwgbhN9LOtl8bDo=";
-  vmlinuxSha256Raw = "ceb8e27d5e613a044cd458e4bfef8641c998580fa3c9ecb4d288b19331cbfbf5";
-  kernelConfigSha256Raw = "2ff2f0bda7d0e15a012165cec5c75bd358537789d6bb081b84df4b3ad97c6c3a";
+  kernelVersion = "7.3.8";
+  releaseId = "kernel-linux-7.3.8-yeet-v1";
+  manifestSha256 = "2f32984ff0f5b5f822010dce11741cb91390398127016b4b5394581123904434";
+  vmlinuxUrl = "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.8-yeet-v1/vmlinux";
+  kernelConfigUrl = "https://github.com/yeetrun/yeet-vm-images/releases/download/kernel-linux-7.3.8-yeet-v1/kernel.config";
+  vmlinuxHash = "sha256-kCzVrxw7KPqdR1u21i50ajI1xT+M6qUFV9h/CP8gxiE=";
+  kernelConfigHash = "sha256-hgp99RZZfmLxWdgoF4eJFpbTC2TxK6GNBzrcfmd5anA=";
+  vmlinuxSha256Raw = "902cd5af1c3b28fa9d475bb6d62e746a3235c53f8ceaa50557d87f08ff20c621";
+  kernelConfigSha256Raw = "860a7df516597e62f159d8281787891696d30b64f12ba18d073adc7e67796a70";
 }
