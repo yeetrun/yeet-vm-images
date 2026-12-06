@@ -113,7 +113,7 @@ reject_text "$build" 'event_type' "post-publication event payload remains"
 # bound to the same reviewed main-branch workflow.
 require_text "$build" '  group: sync-latest-stable-firecracker' "discovery concurrency group is missing"
 require_text "$build" '  cancel-in-progress: false' "discovery cancellation policy is missing"
-require_text "$build" 'scripts/resolve-latest-firecracker.sh' "official stable release discovery is missing"
+require_text "$build" 'FIRECRACKER_RELEASE_API_TOKEN="$GH_TOKEN" scripts/resolve-latest-firecracker.sh' "official stable release discovery is missing its read-only token"
 require_text "$build" 'REQUESTED_UPSTREAM_VERSION: ${{ github.event_name == '\''workflow_dispatch'\'' && inputs.upstream_version || '\'''\'' }}' "manual historical runtime input is not isolated from scheduled discovery"
 require_text "$build" 'scripts/resolve-firecracker-runtime-policy.py security/firecracker-runtime-policy.json "$upstream_version"' "manual historical runtime selection is not bound to reviewed policy"
 require_text "$build" 'scripts/verify-published-firecracker-runtime.sh' "published candidate is not verified before no-op"
