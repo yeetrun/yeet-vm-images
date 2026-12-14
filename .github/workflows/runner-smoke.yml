@@ -16,5 +16,7 @@ jobs:
           set -euo pipefail
           test -w "$RUNNER_TEMP"
           df -h "$RUNNER_TEMP" /nix
-          nix --extra-experimental-features 'nix-command flakes' build .#runner-smoke --out-link "$RUNNER_TEMP/runner-smoke-$GITHUB_RUN_ID"
+          test -b /dev/vdb
+          lsblk -n -o TYPE,SIZE,FSTYPE /dev/vdb
+          nix-build nix/ci/runner-smoke.nix --out-link "$RUNNER_TEMP/runner-smoke-$GITHUB_RUN_ID"
           "$RUNNER_TEMP/runner-smoke-$GITHUB_RUN_ID/bin/runner-smoke"

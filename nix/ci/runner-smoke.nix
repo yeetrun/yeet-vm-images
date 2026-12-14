@@ -1,5 +1,13 @@
 # Exercise KVM without a network device or a writable guest disk.
-{ pkgs }:
+# Older runner Nix versions cannot load the image flake's relative inputs.
+# This check uses only the exact same pinned package set.
+{ pkgs ? let
+    pin = (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes.nixpkgs.locked;
+  in import (builtins.fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/${pin.rev}.tar.gz";
+    sha256 = pin.narHash;
+  }) { system = "x86_64-linux"; }
+}:
 let
   initrd = pkgs.runCommand "runner-initrd" { nativeBuildInputs = [ pkgs.cpio ]; } ''
     mkdir bin dev proc sys
