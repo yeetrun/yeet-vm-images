@@ -10,6 +10,15 @@ binaries `yeet-init` and `yeet-agent`. This repository owns the bootable VM
 payloads that catch resolves, downloads, verifies, and starts with
 Firecracker or QEMU/KVM.
 
+## Check a KVM builder
+
+Run the manual **KVM runner smoke test** on main before and after a host
+migration. It starts a small Linux guest using hardware acceleration and
+checks the serial boot marker. The test requires a writable KVM device,
+Nix and the existing integration runner label. It has no publication step.
+On an x86-64 Linux builder, run the same check with
+`nix build .#runner-smoke && ./result/bin/runner-smoke`.
+
 ## Managed guest releases
 
 [The v3 catalog](v3/catalog.json) maps a guest family to immutable artifacts

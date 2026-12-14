@@ -1,0 +1,20 @@
+name: KVM runner smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  boot:
+    if: github.ref == 'refs/heads/main' && github.repository == 'yeetrun/yeet-vm-images'
+    runs-on: [self-hosted, linux, x64, kvm, yeet-runtime-integration]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - name: Check storage and boot Linux with KVM
+        run: |
+          set -euo pipefail
+          test -w "$RUNNER_TEMP"
+          df -h "$RUNNER_TEMP" /nix
+          nix --extra-experimental-features 'nix-command flakes' build .#runner-smoke --out-link "$RUNNER_TEMP/runner-smoke-$GITHUB_RUN_ID"
+          "$RUNNER_TEMP/runner-smoke-$GITHUB_RUN_ID/bin/runner-smoke"

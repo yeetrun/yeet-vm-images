@@ -109,6 +109,7 @@
     {
       nixosConfigurations.yeet-nixos-26_11 = nixosSystem;
       packages.${system} = {
+        runner-smoke = import ./nix/ci/runner-smoke.nix { inherit pkgs; };
         yeet-init = yeetInit;
         yeet-agent = yeetAgent;
         nixos-26_11-rootfs = nixosRootfs;
