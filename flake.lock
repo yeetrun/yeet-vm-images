@@ -39,17 +39,17 @@
     "yeet": {
       "flake": false,
       "locked": {
-        "lastModified": 1795879691,
-        "narHash": "sha256-dsrl6NxbFufkerMzfAl+wdaHxIK2cSonCrEBpqonbWc=",
+        "lastModified": 1797206415,
+        "narHash": "sha256-YdZan2YD2twfGZkA5MDk6XcULhBwqf6LyUEve6algN4=",
         "owner": "yeetrun",
-        "repo": "yeet",
-        "rev": "ac7c0b728ab4a2dc11d0bbbfbfeaf74efa534df7",
+        "repo": "yeet-os",
+        "rev": "9d6a8d65fa72b7e7750b5a30631976a8be9b8603",
         "type": "github"
       },
       "original": {
         "owner": "yeetrun",
-        "ref": "main",
-        "repo": "yeet",
+        "repo": "yeet-os",
+        "rev": "9d6a8d65fa72b7e7750b5a30631976a8be9b8603",
         "type": "github"
       }
     },

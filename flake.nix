@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     yeet = {
-      url = "github:yeetrun/yeet/main";
+      url = "github:yeetrun/yeet-os/9d6a8d65fa72b7e7750b5a30631976a8be9b8603";
       flake = false;
     };
     yeet-vm-kernel = {
@@ -32,16 +32,16 @@
       yeetInit = pkgs.rustPlatform.buildRustPackage {
         pname = "yeet-init";
         version = "0.1.0";
-        src = "${yeet}/guest/yeet-init";
-        cargoLock.lockFile = "${yeet}/guest/yeet-init/Cargo.lock";
+        src = "${yeet}/yeet/guest/yeet-init";
+        cargoLock.lockFile = "${yeet}/yeet/guest/yeet-init/Cargo.lock";
         doCheck = false;
       };
 
       yeetAgent = pkgs.rustPlatform.buildRustPackage {
         pname = "yeet-agent";
         version = "0.1.0";
-        src = "${yeet}/guest/yeet-agent";
-        cargoLock.lockFile = "${yeet}/guest/yeet-agent/Cargo.lock";
+        src = "${yeet}/yeet/guest/yeet-agent";
+        cargoLock.lockFile = "${yeet}/yeet/guest/yeet-agent/Cargo.lock";
         doCheck = false;
       };
 
