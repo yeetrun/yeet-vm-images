@@ -1,0 +1,27 @@
+{
+  "schema": 3,
+  "families": {
+    "ubuntu/26.04": {
+      "default": "firecracker",
+      "variants": {
+        "amd64/firecracker": {
+          "id": "guest-ubuntu-26.04-amd64-v4",
+          "manifest_sha256": "0dc138c40b89d89b7f3403c105e6c8f8a542d3bbdaac556b40681ee65a329fe4"
+        },
+        "amd64/qemu": {
+          "id": "qemu-ubuntu-26.04-amd64-v1",
+          "manifest_sha256": "4130304d62325b666c9e1e00c04ecc56ee8edb094cade94d861d5d52cec9a4e0"
+        }
+      }
+    },
+    "nixos/26.11": {
+      "default": "firecracker",
+      "variants": {
+        "amd64/firecracker": {
+          "id": "guest-nixos-26.11-amd64-v2",
+          "manifest_sha256": "edf5a8407a835219f0abf58549e58db342ea42fe86d1a215af675bfa316cf971"
+        }
+      }
+    }
+  }
+}

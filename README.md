@@ -2,15 +2,45 @@
 
 This repository builds and publishes the official VM image bundles for Yeet.
 The Yeet runtime is maintained in
-[yeetrun/yeet](https://github.com/yeetrun/yeet), and the public site is
+[yeetrun/yeet-os](https://github.com/yeetrun/yeet-os/tree/main/yeet), and the public site is
 [yeetrun.com](https://yeetrun.com).
 
 The runtime repository owns the CLI, catch, service lifecycle, and the guest
 binaries `yeet-init` and `yeet-agent`. This repository owns the bootable VM
 payloads that catch resolves, downloads, verifies, and starts with
-Firecracker.
+Firecracker or QEMU/KVM.
 
-Official payload families:
+## Managed guest releases
+
+[The v3 catalog](v3/catalog.json) maps a guest family to immutable artifacts
+by architecture and engine. The default for both families is Firecracker.
+Ubuntu also ships as a QEMU whole disk. Only the OS supplies host executables.
+Existing v2 guest and kernel records remain available independently.
+
+For an Ubuntu disk release, run these commands in a clean Linux build
+environment with curl, GnuPG, jq, qemu-img and Python 3. Choose a fresh
+release ID and set UBUNTU_SERIAL to the upstream image serial for a rebuild.
+
+```sh
+scripts/build-qemu-ubuntu.sh /tmp/ubuntu "$release_id"
+scripts/guest-variants.py candidate /tmp/ubuntu/disk-manifest.json > v3/candidate.json
+```
+
+Review the guest selections and disk digest. Verify a provision, SSH,
+root growth and a second boot in the Yeet OS managed VM test. Publish
+disk.qcow2, disk-manifest.json and SHA256SUMS under that immutable release ID.
+Compare all three published digests with the tested files before promotion.
+Keep instance-specific identity and NoCloud media off the release.
+
+```sh
+scripts/guest-variants.py stable /tmp/ubuntu/disk-manifest.json > v3/catalog.json
+```
+
+Review and commit the result. Changing a Firecracker guest channel also
+requires regenerating the corresponding v3 catalog. Guest kernel updates
+remain independent of both guest variants.
+
+## Official payload families
 
 - `vm://ubuntu/26.04`
 - `vm://nixos/26.11`
