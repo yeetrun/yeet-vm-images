@@ -9,7 +9,7 @@ on:
       yeet_ref:
         description: Pinned yeet-os commit for guest binaries.
         required: true
-        default: 9d6a8d65fa72b7e7750b5a30631976a8be9b8603
+        default: b054ce7c4edbe61153a77d4dba92870eeb70c892
       kernel_release:
         description: Immutable kernel release installed as the default guest selector.
         required: true

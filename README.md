@@ -84,7 +84,7 @@ bundle manifest at
 Inside the guest:
 
 - `yeet-init` runs before systemd and handles yeet-specific readiness.
-- `yeet-agent` exposes live guest network state over Firecracker vsock.
+- `yeet-agent` exposes live network state and handles graceful shutdown over Firecracker vsock.
 - `/etc/yeet-vm` carries yeet-owned metadata such as hostname, SSH keys,
   and network snippets.
 - Ubuntu and NixOS keep their normal package manager and rebuild behavior.
@@ -117,7 +117,7 @@ For compatibility:
 
 For guest functionality:
 
-- `yeet-agent` is enabled so catch can query current guest network state;
+- `yeet-agent` is enabled so catch can query guest network state and request graceful shutdown;
 - `/dev/net/tun`, forwarding, nftables, iptables, and rsync support are present
   for common router, tunnel, and file-copy workflows.
 

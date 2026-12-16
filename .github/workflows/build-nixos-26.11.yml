@@ -9,7 +9,7 @@ on:
       yeet_ref:
         description: Pinned yeet-os commit for guest binaries.
         required: true
-        default: 9d6a8d65fa72b7e7750b5a30631976a8be9b8603
+        default: b054ce7c4edbe61153a77d4dba92870eeb70c892
       kernel_release:
         description: Immutable kernel release installed as the default guest selector.
         required: true
@@ -87,13 +87,6 @@ jobs:
             .guest_packages.release_id == $release
           ' "$manifest" >/dev/null
 
-      - name: Checkout yeet source
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with:
-          repository: yeetrun/yeet-os
-          ref: ${{ inputs.yeet_ref }}
-          path: yeet-src
-
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -109,11 +102,21 @@ jobs:
           sh /tmp/install-nix --daemon
           echo "/nix/var/nix/profiles/default/bin" >>"$GITHUB_PATH"
 
-      - name: Check Nix definitions and catalogs
+      - name: Lint image Nix definitions
         run: |
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#deadnix -- --fail .
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#nixpkgs-fmt -- --check .
           nix --extra-experimental-features "nix-command flakes" run nixpkgs#statix -- check .
+
+      - name: Checkout yeet source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: yeetrun/yeet-os
+          ref: ${{ inputs.yeet_ref }}
+          path: yeet-src
+
+      - name: Verify NixOS and component catalogs
+        run: |
           scripts/verify-nixos-26.11.sh
           scripts/verify-component-catalogs.sh
 

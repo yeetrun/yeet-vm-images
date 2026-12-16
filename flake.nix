@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     yeet = {
-      url = "github:yeetrun/yeet-os/9d6a8d65fa72b7e7750b5a30631976a8be9b8603";
+      url = "github:yeetrun/yeet-os/b054ce7c4edbe61153a77d4dba92870eeb70c892";
       flake = false;
     };
     yeet-vm-kernel = {
