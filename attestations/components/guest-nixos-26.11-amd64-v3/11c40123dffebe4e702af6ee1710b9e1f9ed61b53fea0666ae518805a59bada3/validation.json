@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "component": {
+    "kind": "guest-base",
+    "id": "guest-nixos-26.11-amd64-v3",
+    "manifest_sha256": "11c40123dffebe4e702af6ee1710b9e1f9ed61b53fea0666ae518805a59bada3",
+    "rootfs_sha256": "84c60f4e7af0e705a50c6e9ac719ab7b04da2005918a422766f469484c96c429"
+  },
+  "release": {
+    "source_commit": "4868049154ee6fb017d801a0618d75896c0cb481",
+    "workflow_run": "49714599087",
+    "url": "https://github.com/yeetrun/yeet-vm-images/releases/tag/guest-nixos-26.11-amd64-v3"
+  },
+  "validation": {
+    "catch_repository": "yeetrun/yeet-os",
+    "yeet_commit": "b054ce7c4edbe61153a77d4dba92870eeb70c892",
+    "test_commit": "7bbe2694713c32e799c805b72644ce5c609956f6",
+    "catalog_commit": "0fca31f1816ce87e804bd78d55a5ac6a04869fe2",
+    "host_class": "disposable-yeet-os-linux-amd64-kvm",
+    "kernel_id": "kernel-linux-7.3.9-yeet-v1",
+    "kernel_manifest_sha256": "fe8b42cb975a2934194300de6771008b761e67973b8dc575e461e5698e399ab2",
+    "agent_sha256": "f7573cabe292e5e93ae5a9c2b2fc07daa2e6cd746f4e562312f828fe59875738",
+    "checks": [
+      "Create a Firecracker guest through Catch using the pinned official catalog and verify SSH readiness.",
+      "Remove the test SSH key and block routing to the guest.",
+      "Confirm Catch reports agent poweroff support and accepts the dashboard shutdown request.",
+      "Verify successful unit exit and a guest kernel shutdown message in the raw journal."
+    ]
+  }
+}

@@ -5,8 +5,8 @@
       "default": "firecracker",
       "variants": {
         "amd64/firecracker": {
-          "id": "guest-ubuntu-26.04-amd64-v4",
-          "manifest_sha256": "0dc138c40b89d89b7f3403c105e6c8f8a542d3bbdaac556b40681ee65a329fe4"
+          "id": "guest-ubuntu-26.04-amd64-v5",
+          "manifest_sha256": "2981c4aa2843ae3e0763413b43ad9ec4f495b7a2e48791efdcf8000865134fb4"
         },
         "amd64/qemu": {
           "id": "qemu-ubuntu-26.04-amd64-v1",
@@ -18,8 +18,8 @@
       "default": "firecracker",
       "variants": {
         "amd64/firecracker": {
-          "id": "guest-nixos-26.11-amd64-v2",
-          "manifest_sha256": "edf5a8407a835219f0abf58549e58db342ea42fe86d1a215af675bfa316cf971"
+          "id": "guest-nixos-26.11-amd64-v3",
+          "manifest_sha256": "11c40123dffebe4e702af6ee1710b9e1f9ed61b53fea0666ae518805a59bada3"
         }
       }
     }
