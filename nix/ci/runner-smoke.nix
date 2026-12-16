@@ -3,10 +3,13 @@
 # This check uses only the exact same pinned package set.
 { pkgs ? let
     pin = (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes.nixpkgs.locked;
-  in import (builtins.fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/${pin.rev}.tar.gz";
-    sha256 = pin.narHash;
-  }) { system = "x86_64-linux"; }
+  in
+  import
+    (builtins.fetchTarball {
+      url = "https://github.com/NixOS/nixpkgs/archive/${pin.rev}.tar.gz";
+      sha256 = pin.narHash;
+    })
+    { system = "x86_64-linux"; }
 }:
 let
   initrd = pkgs.runCommand "runner-initrd" { nativeBuildInputs = [ pkgs.cpio ]; } ''
@@ -22,7 +25,8 @@ let
     chmod +x init
     find . -print0 | sort -z | cpio --null --reproducible -o -H newc > "$out"
   '';
-in pkgs.writeShellScriptBin "runner-smoke" ''
+in
+pkgs.writeShellScriptBin "runner-smoke" ''
   set -euo pipefail
   test -r /dev/kvm && test -w /dev/kvm
   log=$(mktemp)
